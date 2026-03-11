@@ -7,6 +7,7 @@ dependencies = [
     "fastapi>=0.115",
     "uvicorn[standard]>=0.34",
     "pydantic-ai>=0.1",
+    "pydantic-settings>=2.0",
     "python-dotenv>=1.1",
     "httpx>=0.28",
     "sqlalchemy[asyncio]>=2.0",
@@ -19,4 +20,19 @@ dev = [
     "ruff>=0.9",
     "pytest>=8.0",
     "pytest-asyncio>=0.25",
+    "anyio>=4.0",
+    "respx>=0.21",
+    "pytest-mock>=3.14",
 ]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "SIM"]
+ignore = ["B008"]
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+testpaths = ["tests"]
