@@ -1,3 +1,4 @@
+import logging
 from contextlib import asynccontextmanager
 
 import httpx
@@ -5,22 +6,29 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 import app.models  # noqa: F401
-from app.config import VERSION
-from app.database import Base, engine
+from app.config import VERSION, settings
+from app.database import engine
 from app.health import router as health_router
 from app.routers.chat import router as chat_router
+
+logging.basicConfig(
+    level=logging.INFO,
+    format="%(asctime)s %(levelname)s %(name)s %(message)s",
+)
+logger = logging.getLogger(__name__)
 
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    async with engine.begin() as conn:
-        await conn.run_sync(Base.metadata.create_all)
-
+    logger.info("Starting up (env=%s)", settings.app_env)
     app.state.http_client = httpx.AsyncClient(timeout=30.0)
     yield
+    logger.info("Shutting down")
     await app.state.http_client.aclose()
     await engine.dispose()
 
+
+cors_origins = [o.strip() for o in settings.cors_origins.split(",")]
 
 app = FastAPI(
     title="Pydantic AI Agent",
@@ -31,7 +39,7 @@ app = FastAPI(
 
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],
+    allow_origins=cors_origins,
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
