@@ -4,7 +4,7 @@ import httpx
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
-import app.models  # noqa: F401
+import app.models  
 from app.config import VERSION
 from app.database import Base, engine
 from app.health import router as health_router
